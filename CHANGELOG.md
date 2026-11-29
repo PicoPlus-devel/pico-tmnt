@@ -17,7 +17,7 @@ An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missin
 
 - First release: *Teenage Mutant Ninja Turtles* and *M.I.A. - Missing in Action*, from MAME's ROM sets, with sound, including the title theme and the voices of TMNT.
 - The four-player and two-player versions of TMNT play, with two controllers.
-- With both games on the SD card, a menu at start-up offers them.
+- With both games on the SD card, a carousel at start-up shows them, with the title screen of each game. In pico-bootLoader's attract mode it moves to the game that is about to start.
 - The DIP switches can be changed in the settings menu. Saving a change restarts the game.
 - The games also run from [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), including its attract mode.
 

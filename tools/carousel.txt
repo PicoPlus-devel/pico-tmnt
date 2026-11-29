@@ -1,0 +1,7 @@
+# The pictures of the game carousel, one line per set in the order of
+# tm_sets (tmnt/tm.h): the title screen of each game, from the frames
+# tools/carousel_frames.sh takes. The frame is the 320x240 canvas with the 320x224 picture in its middle (rows 8-231).
+#
+# name     frame                        x0  y0   x1   y1  [vertical]
+tmnt       tmnt/frame_01500.ppm          0   8  320  232
+mia        mia/frame_00800.ppm           0   8  320  232
