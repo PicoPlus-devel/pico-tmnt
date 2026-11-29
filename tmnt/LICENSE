@@ -1,0 +1,77 @@
+The emulated boards in this directory are built from these sources:
+
+  tm.c, tm_bus.h, tm_load.c, tm_video.c, tm_sound.c, tm_sets.c, tm.h,
+  tm_internal.h, tm_input.c, tm_input.h, tm_port.h
+      After MAME's src/mame/konami/tmnt.cpp (license BSD-3-Clause,
+      copyright-holders Nicola Salmoria), src/mame/konami/k052109.cpp and
+      k051960.cpp (license BSD-3-Clause, copyright-holders Fabio Priuli,
+      Acho A. Tang, R. Belmont), and MAME's tilemap and zoomed drawing
+      (src/emu/tilemap.cpp, src/emu/drawgfxt.ipp, license BSD-3-Clause,
+      copyright-holders Aaron Giles): the memory maps, the interrupts, the
+      video, the sound board, the graphics decoding and the ROM sets; the
+      title theme's sample format after ymfm's decode_fp (license
+      BSD-3-Clause, copyright-holders Aaron Giles). Written for this project,
+      from pico-rastan's core; GNU General Public License v3.0 (see
+      ../LICENSE).
+
+  romload.c
+      The ROM set loader of pico-rastan (from pico-contra, pico-ddragon,
+      pico-salamander, pico-1943, pico-galagino and pico-mooncresta); GNU
+      General Public License v3.0.
+
+  musashi/
+      Musashi, the 68000 core by Karl Stenerud (MIT licence, see the notice
+      at the top of musashi/m68kcpu.c), as pico-rastan carries it (from
+      pico-salamander): the jump table built at run time replaced by tables
+      made ahead of time (musashi/tm_m68k_dispatch.h, by
+      ../tools/m68k_dispatch.py), the bus error state, the FPU and the MMU
+      left out, and a polling loop detector (tm_m68k_spin_check in
+      m68kcpu.c), which pico-tmnt lets span several backward branches.
+
+  z80.c, z80.h, z80.lst, z80_ops.h
+      MAME's Z80 core (src/devices/cpu/z80, license BSD-3-Clause,
+      copyright-holders Juergen Buchmueller, Andrei I. Holub) in plain C, as
+      pico-rastan carries it (from pico-ddragon, pico-salamander, pico-1943,
+      pico-galagino and pico-mooncresta); z80_ops.h is generated from z80.lst
+      by ../tools/z80gen.py, with pico-rastan's polling loop detector
+      (z80_spin_check; one call added to z80.lst's `jr`).
+
+  ym2151.c, ym2151.h
+      MAME's src/devices/sound/ym2151.cpp as of MAME 0.229 (license
+      GPL-2.0-or-later, copyright-holders Jarek Burczynski, Ernesto Corvi) in
+      plain C, the samples made at the output rate; from pico-rastan (from
+      pico-contra, pico-ddragon and pico-salamander).
+
+  k007232.c, k007232.h
+      MAME's src/devices/sound/k007232.cpp (license BSD-3-Clause,
+      copyright-holders Nicola Salmoria, Hiromitsu Shioya) in plain C, from
+      pico-salamander.
+
+  upd7759.c, upd7759.h
+      MAME's src/devices/sound/upd7759.cpp (license BSD-3-Clause,
+      copyright-holders Juergen Buchmueller, Mike Balfour, Howie Cohen,
+      Olivier Galibert, Aaron Giles) in plain C, its stand-alone mode.
+
+The BSD-3-Clause licence of the MAME sources:
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+  1. Redistributions of source code must retain the above copyright notice,
+     this list of conditions and the following disclaimer.
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+  3. Neither the name of the copyright holder nor the names of its
+     contributors may be used to endorse or promote products derived from this
+     software without specific prior written permission.
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+  POSSIBILITY OF SUCH DAMAGE.

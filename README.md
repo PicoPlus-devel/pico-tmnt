@@ -1,0 +1,283 @@
+# pico-tmnt
+
+**pico-tmnt** is an emulator of the arcade games **Teenage Mutant Ninja Turtles** and **M.I.A. - Missing in Action** (Konami, 1989) for RP2350-based microcontroller boards with PSRAM, with video and audio over HDMI. The two games run on the same Konami board, which it emulates: the 68000 main CPU, the K052109 and K051962 with their three tile layers, the K051960 and K051937 sprite generator with zoomed sprites and shadows, and the sound board, a Z80 with a Yamaha YM2151 and a Konami K007232 for the sampled sound effects. TMNT adds an NEC uPD7759 for the voices and the title theme, a sample played through a Yamaha YM3014. The emulation is based on the tmnt driver of [MAME](https://www.mamedev.org/) with MAME's K052109, K051960, K007232 and uPD7759 devices, the 68000 core [Musashi](https://github.com/kstenerud/Musashi), and MAME's Z80 and YM2151 emulations.
+
+It runs on the [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), the [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) with the Adafruit DVI breakout, the [Murmulator M2](https://murmulator.ru), the [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130) with PSRAM, the [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2, the [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3), and the [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) with PSRAM; see [Supported hardware](#supported-hardware).
+
+It uses the same menu, display, audio and controller framework as this family of emulators:
+
+- NES: [pico-infonesPlus](https://github.com/PicoPlus-devel/pico-infonesPlus)
+- Super Nintendo: [pico-snesPlus](https://github.com/PicoPlus-devel/pico-snesPlus)
+- Sega Master System / Game Gear: [pico-smsplus](https://github.com/PicoPlus-devel/pico-smsplus)
+- Game Boy / Game Boy Color: [pico-peanutGB](https://github.com/PicoPlus-devel/pico-peanutGB)
+- Sega Mega Drive / Genesis: [pico-genesisPlus](https://github.com/PicoPlus-devel/pico-genesisPlus)
+- OutRun: [pico-outrun](https://github.com/PicoPlus-devel/pico-outrun)
+- 1943 and 1943 Kai: [pico-1943](https://github.com/PicoPlus-devel/pico-1943)
+- Salamander and Lifeforce: [pico-salamander](https://github.com/PicoPlus-devel/pico-salamander)
+- Double Dragon and Double Dragon II: [pico-ddragon](https://github.com/PicoPlus-devel/pico-ddragon)
+- Contra: [pico-contra](https://github.com/PicoPlus-devel/pico-contra)
+- Rastan: [pico-rastan](https://github.com/PicoPlus-devel/pico-rastan)
+- Phoenix: [pico-phoenix](https://github.com/PicoPlus-devel/pico-phoenix)
+- Moon Cresta: [pico-mooncresta](https://github.com/PicoPlus-devel/pico-mooncresta)
+- Pac-Man, Galaga, 1942 and other games: [pico-galagino](https://github.com/PicoPlus-devel/pico-galagino)
+
+**The ROM sets are not included and must be supplied by the user.** They are copyright Konami and are not distributed with this project.
+
+The emulator can also be started from [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), where it appears in the Arcade category.
+
+***
+
+## Getting started
+
+1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-tmnt/releases) page; the table under [Supported hardware](#supported-hardware) gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
+2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. The board creates the folders `/roms/arcade/TMNT` and `/roms/arcade/MIA` the first time it starts with the card inserted, and shows which files are missing.
+3. **Copy the ROM sets.** Copy MAME's `tmnt.zip` into `/roms/arcade/TMNT` and `mia.zip` into `/roms/arcade/MIA`, with a card reader or through [USB drive mode](#usb-drive-mode) from the screen that reports the missing files. One of the two is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised.
+4. **Play.** Insert the card and power on the board. With both games on the card, a menu offers them; with one, it starts. Press **SELECT** to insert a coin; see [In-game controls](#in-game-controls) for how a game is started.
+
+***
+
+## Screenshots
+
+The games as the emulator draws them. The pictures were captured with the [host test harness](#host-test-harness), which runs the same emulation as the firmware; on the board the 320 x 224 picture is shown in the middle of the display, between two black bands. `tools/screenshots.sh` makes them again from your own ROM sets.
+
+<table>
+  <tr>
+    <td><img width="320" alt="Title screen of Teenage Mutant Ninja Turtles: the logo and Konami's copyright" src="docs/screenshots/tmnt-title.png" /></td>
+    <td><img width="320" alt="The four turtles, each in a frame of its own colour, in the attract mode" src="docs/screenshots/tmnt-turtles.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">TMNT: title screen</td>
+    <td align="center">TMNT: the attract mode</td>
+  </tr>
+  <tr>
+    <td><img width="320" alt="Leonardo fighting Foot soldiers in the burning apartment building of the first stage" src="docs/screenshots/tmnt-fire.png" /></td>
+    <td><img width="320" alt="A soldier in the jungle of the first mission of M.I.A." src="docs/screenshots/mia-jungle.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">TMNT: the first stage</td>
+    <td align="center">M.I.A.: the first mission</td>
+  </tr>
+</table>
+
+***
+
+## Status and limitations
+
+> [!NOTE]
+> This is work in progress. Both games run with sound on the host test harness; testing on the boards is under way.
+
+Worth knowing before you start:
+
+- **PSRAM is required.** A game's data (4.2 MB for TMNT, 1.6 MB for M.I.A.) is built in PSRAM each time it starts. A board without PSRAM shows a screen that says so.
+- **The games run at 60 Hz**, one frame of the arcade board per frame of the HDMI output. The arcade board runs at 59.2 Hz, so the games run 1.4% faster than the original; the music keeps its pitch.
+- **Two players.** The four-player versions of TMNT are played by players 1 and 2.
+- **No save states, and high scores are not kept.** A high score survives until the board is reset or powered off.
+- **The DIP switches start at MAME's defaults.** They can be changed in the settings menu; see [DIP switches](#dip-switches). The flip screen switch is not offered, because the flipped picture of a cocktail cabinet is not emulated.
+- Development and testing take place on the host test harness and on the Adafruit Fruit Jam. The other supported boards are built by the release workflow but need more testing.
+
+***
+
+## Game data
+
+Two MAME sets are supported:
+
+| Game | MAME set | SD card folder |
+| --- | --- | --- |
+| Teenage Mutant Ninja Turtles | `tmnt`, or one of its clones `tmntu`, `tmntua`, `tmntub`, `tmntuc`, `tmht`, `tmhta`, `tmntj` (four players), `tmht2p`, `tmht2pa`, `tmnt2pj`, `tmnt2po` (two players) | `/roms/arcade/TMNT` |
+| M.I.A. - Missing in Action | `mia`, or its clone `mia2` | `/roms/arcade/MIA` |
+
+The versions of a game differ in the program ROMs of the 68000. The first complete one is used, in the order of the table: for TMNT the World version, then the US, UK and Japanese four-player versions, then the two-player versions. The British versions are titled *Teenage Mutant Hero Turtles*. Not offered are MAME's `tmnta` and `tmhtb`, whose versions are unknown, and the bootleg `tmntucbl`. MAME's merged `tmnt.zip`, with all versions, takes 5.5 MB on the card, `mia.zip` 0.8 MB.
+
+Copy each set to its folder in either form:
+
+- **The zip as it is**: `tmnt.zip`, `mia.zip`. Merged, split and non-merged sets all work. In MAME's merged zips the clones are in subfolders of the archive; they are found there.
+- **The files, unzipped.** Subfolders named after the set or its clones (`tmnt`, `tmntu`, ...), which unzipping commonly produces, are searched as well.
+
+Files are recognised by their size and CRC32, so their names do not matter, and a corrupt or different file is never loaded. The board creates the folders on first start.
+
+When no set is complete, the board shows a screen that names the missing files. **SELECT + START** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the ROM sets can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the sets again.
+
+***
+
+## Supported hardware
+
+An RP2350 board with PSRAM is required, and video must run over HSTX. Only the seven hardware configurations below are built; the build stops with an error for RP2040 boards and for the configurations that use the bit-banged PicoDVI driver.
+
+| HW_CONFIG | Hardware | Binary |
+| --- | --- | --- |
+| 2 | [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) with the [Adafruit DVI Breakout](https://www.adafruit.com/product/4984) and a microSD breakout, on a breadboard or on the [PicoNES PCB](https://github.com/PicoPlus-devel/pico_shared/blob/main/PCB/README.md). A Raspberry Pi Pico 2 has no PSRAM and cannot run the games. | `picoTMNT_AdafruitDVISD_pico2_arm.uf2` |
+| 8 | [Adafruit Fruit Jam](https://www.adafruit.com/product/6200) | `picoTMNT_AdafruitFruitJam_arm_piousb.uf2` |
+| 13 | [Murmulator M2](https://murmulator.ru) | `picoTMNT_MurmulatorM2_arm.uf2` |
+| 14 | [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130) with 8 MB PSRAM, TLV320DAC3100 I2S DAC and microSD breakout | `picoTMNT_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2` |
+| 15 | [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2 | `picoTMNT_OlimexPicoPC_arm.uf2` |
+| 17 | [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) | `picoTMNT_PicoComputer3_arm.uf2` |
+| 18 | [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero), with PSRAM fitted | `picoTMNT_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
+
+Notes per configuration:
+
+- **HW_CONFIG 8**: no additional hardware is required apart from one or two USB game controllers. Button 2 switches the NeoPixel VU meter on and off.
+- **HW_CONFIG 14**: the Feather RP2350 is sold [with 8 MB PSRAM onboard](https://www.adafruit.com/product/6130) and [without PSRAM](https://www.adafruit.com/product/6000); only the variant with PSRAM, or one with a PSRAM chip soldered on, runs the games.
+- **HW_CONFIG 15**: a board with 8 MB of PSRAM is required, with its chip select on GPIO 8 or GPIO 47. A NES or SNES controller can be connected to the UEXT connector: clock on GPIO 5, latch on GPIO 9 and data on GPIO 20.
+- **HW_CONFIG 17**: the Pico Computer 3 has 8 MB of PSRAM on the board. Up to two NES or SNES controllers and a Wii Classic controller connect to its I/O header H4; see [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) in the pico-infonesPlus readme.
+- **HW_CONFIG 18**: a PCB for the [Waveshare RP2350-PiZero](https://www.waveshare.com/rp2350-pizero.htm), designed by Liu Szuping ([szuping](https://github.com/szuping)). PSRAM has to be soldered onto the RP2350-PiZero; a board that combines it with a non-Winbond flash chip needs the [flash_config fix](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip) first. During play, some TVs and monitors lose the picture for a few seconds at a time, while others show it without interruption. This is a limitation of the RP2350-PiZero at 384 MHz. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) in the pico-infonesPlus readme.
+- **Audio** is sent over HDMI by default. Configurations 8, 13, 14, 17 and 18 also have an I2S audio output, selected with *External Audio* in the settings menu; on the Fruit Jam, plugging in headphones selects it automatically. Configuration 2 has HDMI audio only. Configuration 15 plays the sound through HDMI and the board's audio jack at the same time.
+
+For wiring and assembly instructions, see the setup sections of the [pico-infonesPlus README](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). Flashing works the same for every board: hold BOOTSEL while connecting the board over USB, then copy the `.uf2` file onto the USB drive that appears.
+
+***
+
+## Overclocking
+
+All seven configurations run at **384 MHz at 1.35 V**, as pico-salamander and pico-outrun do. The clock is fixed, and the *Overclock* entry of the settings menu is not shown. The 68000 and the drawing run on the first core; the second core feeds the display and runs the sound board in between, a frame behind. When a frame takes longer than the display allows, the next picture is not drawn, so the game and its sound keep their speed.
+
+Use this software at your own risk. I am not responsible in any way for damage to your board and/or connected peripherals caused by using this software or by incorrect wiring or voltages.
+
+***
+
+## SD card setup
+
+The SD card holds the ROM sets and the settings, and is required.
+
+1. **The ROM sets.** Format the card as FAT32 (recommended) or exFAT and copy the sets into `/roms/arcade/TMNT` and `/roms/arcade/MIA`; see [Game data](#game-data). The folders are created automatically on first start.
+2. **Settings.** Screen mode, audio output and the other options of the settings menu are stored in `/settings_ARC.dat` in the root of the card. The file is shared by all arcade games of this family. The DIP switches are kept in `/SAVES/TMNT/TMNT.DIP` and `/SAVES/TMNT/MIA.DIP`, the game chosen last in `/SAVES/TMNT/LASTSET.TXT`.
+
+There are no save files: the games have no save states, and high scores are not written to the card.
+
+***
+
+## Choosing a game
+
+With both sets on the card, the board starts with a menu of the two games. **UP** and **DOWN** select a game, **A** or **START** starts it. Without input, the game selected starts after ten seconds; the menu opens on the game played last. While a game runs, *Quit game* in the settings menu returns to this menu. With one set on the card, that game starts at once.
+
+***
+
+## USB drive mode
+
+The SD card can be handed to a computer as an ordinary USB mass storage device, so the ROM sets can be copied onto it without moving the card to a card reader.
+
+Press **SELECT + START** to open the settings menu, select **USB drive mode**, and connect the board's USB port to a computer. The card is unmounted and appears on the computer as a removable drive. Copy or delete files, then eject the drive on the computer: the card is remounted and the game resumes.
+
+**B** also leaves the screen. If no computer has claimed the drive within twenty seconds, it closes by itself. The entry is also available on the screen that reports missing game data; after leaving the menu from that screen, the board restarts and looks for the sets again.
+
+***
+
+## Controllers
+
+| Controller | What works |
+| --- | --- |
+| USB gamepad (XInput, DualShock 4 / DualSense, generic HID, 8BitDo) | Everything. Buttons are read by position; see [In-game controls](#in-game-controls). |
+| USB keyboard | Everything: the arrow keys move, **X** is button 1, **Z** jumps, **C** or **V** are button 3 in M.I.A. and button 1 in TMNT, **S** is Start and **A** is Coin. In the menus, Enter selects and Esc goes back. |
+| NES or SNES controller on the GPIO port | Everything. A NES controller has no button 3. |
+| Wii Classic / SNES-Classic-mini pad (I2C port) | Everything, with the same button labels as the SNES controller. Player 1 only. |
+
+Two players play together, each with a controller. The first USB controller or keyboard, the controller on the first GPIO port and the Wii Classic controller are combined into player 1; the second USB controller and the controller on the second GPIO port into player 2.
+
+***
+
+## In-game controls
+
+Both games have an eight-way joystick for each player. TMNT has two buttons, attack and jump; M.I.A. three: the knife, jump, and the weapon picked up.
+
+| Action | SNES / Wii Classic | Xbox pad | PlayStation pad | Keyboard |
+| --- | --- | --- | --- | --- |
+| Move | D-pad | D-pad | D-pad | Arrow keys |
+| TMNT: attack. M.I.A.: knife | A (right-hand face button) | B | Circle | X |
+| Jump | B (bottom face button) | A | Cross | Z |
+| TMNT: attack. M.I.A.: weapon | X or Y | Y or X | Triangle or Square | C or V |
+| 1 player start | Start | Menu | Options | S |
+| 2 player start | Start on the second controller | Menu on the second controller | Options on the second controller | - |
+| Insert a coin | Select (on release) | View | Share | A |
+| Frame rate display on/off | Start + A | Menu + B | Options + Circle | S + X |
+| Settings menu | Select + Start | View + Menu | Share + Options | A + S |
+
+The four-player versions of TMNT have no start buttons: each player has a coin slot, and a coin in it starts that player's turtle at once, Leonardo for player 1 and Michelangelo for player 2. In the two-player versions and in M.I.A., coins give credits and START starts a game.
+
+A coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. Each controller's SELECT feeds its own coin slot. While START is held, A switches the frame rate display (in the band above the picture) on or off. A has a rapid fire setting.
+
+**SELECT + START** opens the settings menu while the game keeps its state. It offers the screen mode (with or without scanlines) and the scanline type, the frame rate display, audio on/off, rapid fire on A, the external audio output on boards that have one, the volume and the NeoPixel VU meter on the Fruit Jam, *Reset Game*, *Quit game* (with both games on the card), the controller test screen, [USB drive mode](#usb-drive-mode), BOOTSEL mode, the overscan fix for the menus and the [DIP switches](#dip-switches) of the game. When started from pico-bootLoader, it also offers *Return to boot loader*. Changes are only applied when **SAVE** is selected.
+
+### DIP switches
+
+While a game is running, the settings menu also lists its DIP switches. Saving a changed switch restarts the game. **DEFAULT** selects MAME's defaults. The choices are kept per version of the game, in `/SAVES/TMNT` on the SD card.
+
+Teenage Mutant Ninja Turtles:
+
+| Setting | Choices |
+| --- | --- |
+| Coinage (four-player versions) | 1 coin 1 credit to 1 coin 7 credits, 2 coins 1 credit to 5 coins 1 credit; one setting for every slot |
+| Coin A, Coin B (two-player versions) | as Coinage; Coin A also free play, Coin B also no credit |
+| Lives | 1, 2, 3, 5 |
+| Difficulty | Easy, Normal, Difficult, Very difficult |
+| Demo sounds | Off, On |
+| Service mode | Off, On (the board's test mode) |
+
+M.I.A. - Missing in Action:
+
+| Setting | Choices |
+| --- | --- |
+| Coin A | 1 coin 1 credit to 1 coin 7 credits, 2 coins 1 credit to 4 coins 3 credits, free play |
+| Coin B | as Coin A, without free play |
+| Lives | 2, 3, 5, 7 |
+| Bonus life | 30k and every 80k, 50k and every 100k, 50k only, 100k only |
+| Difficulty | Easy, Normal, Difficult, Very difficult |
+| Demo sounds | Off, On |
+| Service mode | Off, On (the board's test mode) |
+
+***
+
+## Building from source
+
+Requirements: the Raspberry Pi Pico SDK (`PICO_SDK_PATH`), Pico-PIO-USB (`PICO_PIO_USB_PATH`) for the configurations that use it, the `arm-none-eabi` toolchain and `picotool`.
+
+```sh
+git clone --recursive https://github.com/PicoPlus-devel/pico-tmnt.git
+cd pico-tmnt
+./bld.sh -c 8 -2        # one configuration: HW_CONFIG 8 (Fruit Jam)
+./bld.sh -b -c 8 -2     # the same, built for pico-bootLoader (releases_bl/)
+./buildAll.sh           # every supported configuration (releases/)
+./bld.sh -h             # all options
+```
+
+Every configuration must be built with `-2` (RP2350). `EXTRA_CMAKE_ARGS=-DTM_FRAME_STATS=1` prints over the serial console, every five seconds, the frame rate, the time a frame takes per part (the 68000, the sound board, drawing), the time left before the display needs the next frame and the HDMI audio queue. The printout itself holds the first core for about two frames, which is heard as a short gap in the sound every five seconds; the normal build has none.
+
+Generated files are checked in, so the build does not need Python. `tmnt/z80_ops.h`, the instruction loop of the Z80 core, comes from MAME's opcode list `tmnt/z80.lst` through `tools/z80gen.py`. `tmnt/musashi/m68kops.c` holds Musashi's 68000 opcode handlers with the dispatch tables of `tools/m68k_dispatch.py` in place of the jump table Musashi builds at run time; the script also marks the handlers the games run most (`tmnt/musashi/hot_handlers.txt`, from the host harness's `--profile`) for placement in SRAM:
+
+```sh
+cd /path/to/Musashi && gcc -o m68kmake m68kmake.c && ./m68kmake . m68k_in.c && cd -
+tools/m68k_dispatch.py /path/to/Musashi/m68kops.c tmnt/musashi --hot tmnt/musashi/hot_handlers.txt
+```
+
+The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from a frame of the game by `tools/mkdefaultss.py`, the screenshots of this README by `tools/screenshots.sh`, and the menu artwork of pico-bootLoader by `tools/mkartwork.py` from the frames of `tools/capture_footage.sh`; all take the pictures from your own ROM sets through the host harness. `tools/mkupdateall.py` writes the sets into pico-bootLoader's `updateAll/updateAll.json` from the ROM table, `tmnt/tm_sets.c`.
+
+### Host test harness
+
+The emulated board in `tmnt/` is plain C without Pico dependencies, and also builds for Linux. `hosttest/build.sh` builds `hosttest/tm_host`, which runs a game on a PC with AddressSanitizer, writes frames as PPM and the sound as WAV, profiles the 68000 (`--profile`), or plays it live in a window with SDL2 (`--live`). Run it without arguments for its usage; the options are described at the top of `hosttest/tm_host.c`.
+
+```sh
+hosttest/build.sh
+./hosttest/tm_host ~/roms/arcade tmnt 1200 200 out --wav out/tmnt.wav
+./hosttest/tm_host ~/roms/arcade mia --live
+```
+
+***
+
+## Credits and licence
+
+- pico-tmnt, and the [pico_shared](https://github.com/PicoPlus-devel/pico_shared) framework it is built on: [Frank Hoedemakers](https://github.com/fhoedemakers), who also maintains the sister projects listed at the top of this README.
+- TMNT driver: the MAME project, by Nicola Salmoria. K052109 and K051960: Fabio Priuli, Acho A. Tang and R. Belmont. K007232: Nicola Salmoria and Hiromitsu Shioya, by way of pico-salamander. uPD7759: Juergen Buchmueller, Mike Balfour, Howie Cohen, Olivier Galibert and Aaron Giles. Tilemaps, zoomed drawing and the title theme's sample format (ymfm): Aaron Giles. Z80 CPU core: Juergen Buchmueller and Andrei I. Holub, by way of pico-mooncresta, pico-galagino, pico-salamander, pico-ddragon and pico-rastan. These parts are under the BSD-3-Clause licence.
+- YM2151 emulation: MAME's `ym2151.cpp` (MAME 0.229), by Jarek Burczynski and Ernesto Corvi, by way of pico-salamander; GPL-2.0-or-later.
+- 68000 CPU core: Musashi, by Karl Stenerud; MIT licence. By way of pico-salamander and pico-rastan.
+- See [tmnt/LICENSE](tmnt/LICENSE) for which file comes from where.
+- The menu, HDMI driver, PSRAM allocator, SD card and controller code in pico_shared are shared with the sister projects. HSTX video driver and I2S audio: [@fliperama86](https://github.com/fliperama86) and [@frenskefrens](https://github.com/fhoedemakers). (S)NES and Wii controller support: [@PaintYourDragon](https://github.com/PaintYourDragon) and [Adafruit](https://www.adafruit.com). Olimex RP2040-PICO-PC support: [DnCraptor](https://github.com/DnCraptor). Pico Computer 3 support: [javavi](https://github.com/javavi).
+- The ROM loader, the drawing in bands, the sound board on the second core, the menu of sets and the host harness follow pico-rastan, pico-contra, pico-ddragon, pico-salamander, pico-1943 and pico-galagino.
+- miniz (inflate and CRC32): Rich Geldreich and others; see the licence text in [third_party/miniz/miniz.c](third_party/miniz/miniz.c).
+
+### Use of AI
+
+The emulation core (the board's memory map, the video chips, the sound board and the graphics decoding), the board glue and the host harness were developed by Frank Hoedemakers with the help of [Anthropic Claude](https://www.anthropic.com/claude) (Opus 5.5).
+
+### Licence
+
+The project is distributed under the GNU General Public License v3.0; see [LICENSE](LICENSE).
+
+Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action are copyright 1989 Konami. Teenage Mutant Ninja Turtles is a trademark of its rights holders. This project is not affiliated with its rights holders or with the MAME project.
