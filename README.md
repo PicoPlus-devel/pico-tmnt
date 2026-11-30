@@ -23,6 +23,8 @@ It uses the same menu, display, audio and controller framework as this family of
 
 **The ROM sets are not included and must be supplied by the user.** They are copyright Konami and are not distributed with this project.
 
+**updateAll can download the ROM sets.** updateAll, the ROM set installer included in every release as `updateAll.exe` (Windows; a Python version for Linux and macOS is available in pico-bootLoader), downloads the two sets from a third-party database when they are not at hand and installs them on the SD card. The user remains responsible for holding the rights to the sets. See [Game data](#game-data).
+
 The emulator can also be started from [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), where it appears in the Arcade category.
 
 ***
@@ -31,7 +33,7 @@ The emulator can also be started from [pico-bootLoader](https://github.com/PicoP
 
 1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-tmnt/releases) page; the table under [Supported hardware](#supported-hardware) gives the file name for each board. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
 2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. The board creates the folders `/roms/arcade/TMNT` and `/roms/arcade/MIA` the first time it starts with the card inserted, and shows which files are missing.
-3. **Copy the ROM sets.** Copy MAME's `tmnt.zip` into `/roms/arcade/TMNT` and `mia.zip` into `/roms/arcade/MIA`, with a card reader or through [USB drive mode](#usb-drive-mode) from the screen that reports the missing files. One of the two is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised.
+3. **Copy the ROM sets.** Copy MAME's `tmnt.zip` into `/roms/arcade/TMNT` and `mia.zip` into `/roms/arcade/MIA`, with a card reader or through [USB drive mode](#usb-drive-mode) from the screen that reports the missing files. One of the two is enough. The ROM sets are not part of this project, and holding the rights to them is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised, and how `updateAll`, included in every release, installs the sets from a Windows computer.
 4. **Play.** Insert the card and power on the board. With both games on the card, a carousel offers them (see [Choosing a game](#choosing-a-game)); with one, it starts. Press **SELECT** to insert a coin; see [In-game controls](#in-game-controls) for how a game is started.
 
 ***
@@ -94,6 +96,17 @@ Copy each set to its folder in either form:
 - **The files, unzipped.** Subfolders named after the set or its clones (`tmnt`, `tmntu`, ...), which unzipping commonly produces, are searched as well.
 
 Files are recognised by their size and CRC32, so their names do not matter, and a corrupt or different file is never loaded. The board creates the folders on first start.
+
+**updateAll installs the sets.** `updateAll.exe`, a program for Windows 10 and 11, is included in every release of pico-tmnt, among the files at the end of the release page. It runs on a computer with the SD card inserted: it takes `tmnt.zip` and `mia.zip` from a folder of your choice, or downloads them when they are not there, and writes the sets, unzipped, into `/roms/arcade/TMNT` and `/roms/arcade/MIA`. It installs the World four-player version X of Teenage Mutant Ninja Turtles, `tmnt`, and version T of M.I.A., `mia`. It is a single file and needs no installation. The program is not signed, so Windows may show "Windows protected your PC" the first time it is started; select **More info**, then **Run anyway**.
+
+1. Start `updateAll.exe`. It selects a removable drive by itself; under **SD card**, check that it is the card, or choose another.
+2. Under **Zip folder**, choose the folder with the MAME zips you already have, if any.
+3. Under **Sets to install**, untick the sets that are not wanted. updateAll also installs the sets of other applications of this family, such as pico-galagino and pico-outrun; pico-tmnt needs only the sets **Teenage Mutant Ninja Turtles** and **M.I.A. - Missing in Action**, or one of them. The **Status** column shows which sets are already complete on the card.
+4. Select **Install**.
+
+By default, zips that are not in the zip folder are downloaded from [ArcadeROMsDB_MiSTer](https://github.com/zakk4223/ArcadeROMsDB_MiSTer), a third-party database that is not part of this project. The user is responsible for holding the rights to the ROM sets, whether they are supplied as zips or downloaded. To use only your own zips, untick **Download missing files**.
+
+updateAll is maintained in [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), whose SD-card archive carries it as well. The same installer is also available there as a Python script, `updateAll.py`, for Linux and macOS, and as a PowerShell script, `updateAll.ps1`. The [updateAll README](https://github.com/PicoPlus-devel/pico-bootLoader/blob/main/updateAll/README.md) describes all three and their options.
 
 When no set is complete, the board shows a screen that names the missing files. **SELECT + START** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the ROM sets can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the sets again.
 
@@ -273,6 +286,7 @@ hosttest/build.sh
 - The menu, HDMI driver, PSRAM allocator, SD card and controller code in pico_shared are shared with the sister projects. HSTX video driver and I2S audio: [@fliperama86](https://github.com/fliperama86) and [@frenskefrens](https://github.com/fhoedemakers). (S)NES and Wii controller support: [@PaintYourDragon](https://github.com/PaintYourDragon) and [Adafruit](https://www.adafruit.com). Olimex RP2040-PICO-PC support: [DnCraptor](https://github.com/DnCraptor). Pico Computer 3 support: [javavi](https://github.com/javavi).
 - The ROM loader, the drawing in bands, the sound board on the second core, the menu of sets and the host harness follow pico-rastan, pico-contra, pico-ddragon, pico-salamander, pico-1943 and pico-galagino.
 - miniz (inflate and CRC32): Rich Geldreich and others; see the licence text in [third_party/miniz/miniz.c](third_party/miniz/miniz.c).
+- updateAll, the ROM set installer included in the releases as `updateAll.exe`: [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader/tree/main/updateAll), under the GNU General Public License v3.0, built with miniz and cJSON (MIT licence). Its source is in that repository.
 
 ### Use of AI
 
