@@ -114,8 +114,10 @@ static uint32_t mia_src(uint32_t A)
 
 /* The sprites, joined into 32-bit words, to the core's form: their words put
  * back in place (4 KB at a time, through tmp), their rows in order and their
- * pixels the other way round. */
-static void convert_sprites(uint32_t *words, uint32_t nwords, int is_tmnt, const uint8_t *prom, uint32_t *tmp)
+ * pixels the other way round. words[0] is word `first` of the part (a
+ * multiple of 1024: the flash store converts a window at a time). */
+static void convert_sprites(uint32_t *words, uint32_t nwords, uint32_t first, int is_tmnt, const uint8_t *prom,
+                            uint32_t *tmp)
 {
     for (uint32_t block = 0; block < nwords; block += 1024)
     {
@@ -127,9 +129,9 @@ static void convert_sprites(uint32_t *words, uint32_t nwords, int is_tmnt, const
             for (int r = 0; r < 16; r++)
                 for (int h = 0; h < 2; h++)
                 {
-                    const uint32_t A = base + (uint32_t)((r < 8 ? r : r + 8) + 8 * h);
+                    const uint32_t A = first + base + (uint32_t)((r < 8 ? r : r + 8) + 8 * h);
                     const uint32_t B = is_tmnt ? tmnt_src(A, prom) : mia_src(A);
-                    words[base + (uint32_t)(2 * r + h)] = rev_nibbles(tmp[B - block]);
+                    words[base + (uint32_t)(2 * r + h)] = rev_nibbles(tmp[B - first - block]);
                 }
         }
     }
@@ -246,7 +248,7 @@ tm_files_t tm_load(tm_set_id_t set, int v, const tm_io_t *io, const char *dir, v
         tmp = (uint32_t *)alloc(4096);
         if (!tmp)
             goto fail;
-        convert_sprites(w, out_size[TM_P_SPRITES] / 4, set == TM_SET_TMNT, c.region[TM_R_PROMS], tmp);
+        convert_sprites(w, out_size[TM_P_SPRITES] / 4, 0, set == TM_SET_TMNT, c.region[TM_R_PROMS], tmp);
         free_fn(tmp);
         tmp = NULL;
     }
@@ -291,4 +293,174 @@ fail:
         part_sizes[p] = 0;
     }
     return 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * A window of a part at a time (the flash store, pico_shared's
+ * flashstore_core.h), the same bytes as tm_load's: the regions are zero where
+ * no file is; the program's word k is (even[k] << 8) | odd[k]; a window of
+ * tiles or sprites takes each lane's slice straight to its bytes of the
+ * words (as join_lanes: 4 / lanes bytes of each word); the sprites' words are
+ * put back in place within each 4 KB, through the PROM (TMNT) and a 4 KB
+ * buffer (both in `extra`, see tm_extra_bytes), so their windows are whole
+ * 4 KB blocks; the title theme's samples are decoded in place.
+ * ------------------------------------------------------------------------ */
+void tm_part_sizes(tm_set_id_t set, int v, uint32_t *sizes)
+{
+    (void)v;
+    const tm_set_info_t *s = &tm_sets[set];
+    for (int p = 0; p < TM_P_COUNT; p++)
+        sizes[p] = 0;
+    sizes[TM_P_MAIN] = 2 * s->region_size[TM_R_MAIN_EVEN];
+    sizes[TM_P_SOUND] = s->region_size[TM_R_SOUND];
+    sizes[TM_P_TILES] = (s->region_size[TM_R_TILES_C] ? 4u : 2u) * s->region_size[TM_R_TILES_A];
+    sizes[TM_P_SPRITES] = 2 * s->region_size[TM_R_SPRITES_A];
+    sizes[TM_P_K007232] = s->region_size[TM_R_K007232];
+    sizes[TM_P_UPD] = s->region_size[TM_R_UPD];
+    sizes[TM_P_TITLE] = s->region_size[TM_R_TITLE];
+}
+
+typedef struct
+{
+    const tm_set_info_t *s;
+    tm_files_t want;
+} files_ctx_t;
+
+/* file i: its region (the key), in one run from its offset */
+static int file_runs(void *ctx, int i, uint32_t *size, uint32_t *crc, fs_run_t *runs)
+{
+    const files_ctx_t *c = (const files_ctx_t *)ctx;
+    if (!(c->want >> i & 1))
+        return 0;
+    const tm_romfile_t *f = &c->s->files[i];
+    *size = f->size;
+    *crc = f->crc;
+    runs[0] = (fs_run_t){f->region, 0, f->size, f->offset};
+    return 1;
+}
+
+static int window_fill(fs_window_t *w, tm_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs,
+                       fs_stream_t *st)
+{
+    files_ctx_t c = {&tm_sets[set], tm_variant_files(set, v)};
+    w->file = file_runs;
+    w->ctx = &c;
+    w->nfiles = tm_sets[set].nfiles;
+    return fs_window_fill(w, rd, locs, st);
+}
+
+uint32_t tm_prom_bytes(tm_set_id_t set)
+{
+    return tm_sets[set].region_size[TM_R_PROMS];
+}
+
+/* extra: the PROM, then the sprites' 4 KB buffer (on a 4-byte boundary) */
+static uint32_t prom_space(tm_set_id_t set)
+{
+    return (tm_prom_bytes(set) + 3) & ~3u;
+}
+
+uint32_t tm_extra_bytes(tm_set_id_t set)
+{
+    return prom_space(set) + 4096;
+}
+
+int tm_load_prom(tm_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                 uint8_t *prom)
+{
+    const uint32_t n = tm_prom_bytes(set);
+    if (!n)
+        return 1;
+    memset(prom, 0, n);
+    fs_window_t w;
+    memset(&w, 0, sizeof(w));
+    w.want[0] = (fs_want_t){TM_R_PROMS, 0, n, prom, 1, 0};
+    w.nwant = 1;
+    return window_fill(&w, set, v, rd, locs, st);
+}
+
+int tm_load_window(tm_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                   const uint8_t *extra, int part, uint32_t ofs, uint32_t size, uint8_t *buf)
+{
+    const tm_set_info_t *s = &tm_sets[set];
+    uint32_t sizes[TM_P_COUNT];
+    tm_part_sizes(set, v, sizes);
+    if (part < 0 || part >= TM_P_COUNT || !size || ofs + size > sizes[part])
+        return 0;
+    fs_window_t w;
+    memset(&w, 0, sizeof(w));
+    int nl = 0;
+    switch (part)
+    {
+    case TM_P_MAIN:
+        if ((ofs | size) & 1)
+            return 0;
+        memset(buf, 0, size);
+        w.want[0] = (fs_want_t){TM_R_MAIN_EVEN, ofs / 2, (ofs + size) / 2, buf + 1, 2, 0};
+        w.want[1] = (fs_want_t){TM_R_MAIN_ODD, ofs / 2, (ofs + size) / 2, buf, 2, 0};
+        w.nwant = 2;
+        break;
+    case TM_P_SOUND:
+    case TM_P_K007232:
+    case TM_P_UPD:
+    case TM_P_TITLE:
+    {
+        const int r = part == TM_P_SOUND     ? TM_R_SOUND
+                      : part == TM_P_K007232 ? TM_R_K007232
+                      : part == TM_P_UPD     ? TM_R_UPD
+                                             : TM_R_TITLE;
+        if (part == TM_P_TITLE && ((ofs | size) & 1))
+            return 0;
+        memset(buf, 0, size);
+        w.want[0] = (fs_want_t){r, ofs, ofs + size, buf, 1, 0};
+        w.nwant = 1;
+        break;
+    }
+    case TM_P_TILES:
+    case TM_P_SPRITES:
+    {
+        const int sprites = part == TM_P_SPRITES;
+        if (sprites ? ((ofs | size) & 4095) : ((ofs | size) & 3))
+            return 0;
+        nl = sprites ? 2 : (s->region_size[TM_R_TILES_C] ? 4 : 2);
+        const uint32_t g = 4 / (uint32_t)nl;     /* a lane's bytes of a word */
+        const uint32_t l0 = ofs / (uint32_t)nl;  /* where the window starts in a lane */
+        const uint32_t n = size / (uint32_t)nl; /* a lane's slice */
+        static const uint8_t tile_lanes[4] = {TM_R_TILES_A, TM_R_TILES_B, TM_R_TILES_C, TM_R_TILES_D};
+        static const uint8_t sprite_lanes[2] = {TM_R_SPRITES_A, TM_R_SPRITES_B};
+        memset(buf, 0, size);
+        for (int l = 0; l < nl; l++)
+            w.want[l] = (fs_want_t){sprites ? sprite_lanes[l] : tile_lanes[l], l0, l0 + n, buf + (uint32_t)l * g, 4, g};
+        w.nwant = nl;
+        break;
+    }
+    default:
+        return 0;
+    }
+    if (!window_fill(&w, set, v, rd, locs, st))
+        return 0;
+    if (nl)
+    {
+        uint32_t *words = (uint32_t *)buf;
+        if (part == TM_P_TILES)
+            for (uint32_t i = 0; i < size / 4; i++)
+                words[i] = rev_nibbles(words[i]);
+        else
+        {
+            if (!extra)
+                return 0;
+            convert_sprites(words, size / 4, ofs / 4, set == TM_SET_TMNT, extra,
+                            (uint32_t *)(extra + prom_space(set)));
+        }
+    }
+    if (part == TM_P_TITLE)
+    {
+        int16_t *smp = (int16_t *)buf;
+        for (uint32_t i = 0; i < size / 2; i++)
+        {
+            const int val = buf[2 * i] | (buf[2 * i + 1] << 8);
+            smp[i] = decode_fp(val >> 3);
+        }
+    }
+    return 1;
 }

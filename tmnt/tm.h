@@ -41,6 +41,8 @@
 
 #include <stdint.h>
 
+#include "flashstore_core.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -249,10 +251,51 @@ typedef enum
 tm_files_t tm_load(tm_set_id_t set, int v, const tm_io_t *io, const char *dir, void *(*alloc)(uint32_t),
                    void (*free_fn)(void *), const uint8_t **parts, uint32_t *part_sizes);
 
+/* --- The flash store (boards without PSRAM; pico_shared's flashstore_core.h)
+ * Finds the files in `want` as tm_probe does and notes in locs where each is,
+ * so that the store can stream them again without a scan of the folders.
+ * Returns the mask of the wanted files found. */
+tm_files_t tm_locate(tm_set_id_t set, tm_files_t want, const tm_io_t *io, const char *dir, fs_locs_t *locs);
+
+/* The sprites' PROM (TMNT; 0 bytes for M.I.A.), read before the sprites'
+ * windows (tm_load_window's extra). */
+uint32_t tm_prom_bytes(tm_set_id_t set);
+/* tm_load_window's extra: the PROM and the sprites' 4 KB buffer. */
+uint32_t tm_extra_bytes(tm_set_id_t set);
+int tm_load_prom(tm_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                 uint8_t *prom);
+
+/* Each part's size in the flash store for the variant (0: none there). */
+void tm_part_sizes(tm_set_id_t set, int v, uint32_t *sizes);
+
+/* A window of a part, ofs..ofs+size-1, built in buf from the files
+ * tm_locate found (rd reads them): the same bytes as tm_load makes.
+ * Returns 1 when done. */
+int tm_load_window(tm_set_id_t set, int v, const fs_reader_t *rd, const fs_locs_t *locs, fs_stream_t *st,
+                   const uint8_t *extra, int part, uint32_t ofs, uint32_t size, uint8_t *buf);
+
+/* The store's description of a version (tm_flash.c): its parts, and how to
+ * build them, from dir through io. ctx must stay while s is used. */
+typedef struct
+{
+    tm_set_id_t set;
+    int variant;
+    const tm_io_t *io;
+    const char *dir;
+    fs_reader_t rd;
+} tm_flash_ctx_t;
+void tm_flash_set(fs_set_t *s, tm_flash_ctx_t *ctx, tm_set_id_t set, int v, const tm_io_t *io,
+                  const char *dir);
+
 /* --- Life cycle ------------------------------------------------------------ */
 
 /* Once, before anything else. */
 void tm_init(tm_fmt_t fmt, int samplerate);
+
+/* The machine's own memory (*bytes of it), for a buffer while no set runs
+ * (the flash store's copy). It holds nothing then that is kept: clear it and
+ * call tm_init again before a set is started. */
+void *tm_idle_memory(uint32_t *bytes);
 
 /* Memory the core keeps for good in SRAM (for the program ROM read most),
  * or NULL when it cannot be had. */

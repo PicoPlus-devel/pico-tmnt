@@ -1,8 +1,8 @@
 # pico-tmnt
 
-**pico-tmnt** is an emulator of the arcade games **Teenage Mutant Ninja Turtles** and **M.I.A. - Missing in Action** (Konami, 1989) for RP2350-based microcontroller boards with PSRAM, with video and audio over HDMI. The two games run on the same Konami board, which it emulates: the 68000 main CPU, the K052109 and K051962 with their three tile layers, the K051960 and K051937 sprite generator with zoomed sprites and shadows, and the sound board, a Z80 with a Yamaha YM2151 and a Konami K007232 for the sampled sound effects. TMNT adds an NEC uPD7759 for the voices and the title theme, a sample played through a Yamaha YM3014. The emulation is based on the tmnt driver of [MAME](https://www.mamedev.org/) with MAME's K052109, K051960, K007232 and uPD7759 devices, the 68000 core [Musashi](https://github.com/kstenerud/Musashi), and MAME's Z80 and YM2151 emulations.
+**pico-tmnt** is an emulator of the arcade games **Teenage Mutant Ninja Turtles** and **M.I.A. - Missing in Action** (Konami, 1989) for RP2350-based microcontroller boards, with video and audio over HDMI. The two games run on the same Konami board, which it emulates: the 68000 main CPU, the K052109 and K051962 with their three tile layers, the K051960 and K051937 sprite generator with zoomed sprites and shadows, and the sound board, a Z80 with a Yamaha YM2151 and a Konami K007232 for the sampled sound effects. TMNT adds an NEC uPD7759 for the voices and the title theme, a sample played through a Yamaha YM3014. The emulation is based on the tmnt driver of [MAME](https://www.mamedev.org/) with MAME's K052109, K051960, K007232 and uPD7759 devices, the 68000 core [Musashi](https://github.com/kstenerud/Musashi), and MAME's Z80 and YM2151 emulations.
 
-It runs on the [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), the [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) with the Adafruit DVI breakout, the [Murmulator M2](https://murmulator.ru), the [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130) with PSRAM, the [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2, the [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3), and the [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) with PSRAM; see [Supported hardware](#supported-hardware).
+It runs on the [Adafruit Fruit Jam](https://www.adafruit.com/product/6200), the [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) or a Raspberry Pi Pico 2 with the Adafruit DVI breakout, the [Murmulator M2](https://murmulator.ru), the [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130), the [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2 or a Raspberry Pi Pico 2, the [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3), and the [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero); see [Supported hardware](#supported-hardware). PSRAM is optional: on a board without it, the games run from the board's flash memory; see [Boards without PSRAM](#boards-without-psram).
 
 It uses the same menu, display, audio and controller framework as this family of emulators:
 
@@ -70,12 +70,12 @@ The games as the emulator draws them. The pictures were captured with the [host 
 
 Worth knowing before you start:
 
-- **PSRAM is required.** A game's data (4.2 MB for TMNT, 1.6 MB for M.I.A.) is built in PSRAM each time it starts. A board without PSRAM shows a screen that says so.
+- **PSRAM is optional.** On a board with PSRAM, a game's data (4.2 MB for TMNT, 1.6 MB for M.I.A.) is built there each time it starts. On a board without PSRAM, it is copied into the board's flash the first time it starts; a board with 4 MB of flash has room for M.I.A. but not for TMNT. See [Boards without PSRAM](#boards-without-psram).
 - **The games run at 60 Hz**, one frame of the arcade board per frame of the HDMI output. The arcade board runs at 59.2 Hz, so the games run 1.4% faster than the original; the music keeps its pitch.
 - **Two players.** The four-player versions of TMNT are played by players 1 and 2.
 - **No save states, and high scores are not kept.** A high score survives until the board is reset or powered off.
 - **The DIP switches start at MAME's defaults.** They can be changed in the settings menu; see [DIP switches](#dip-switches). The flip screen switch is not offered, because the flipped picture of a cocktail cabinet is not emulated.
-- Development and testing take place on the host test harness and on the Adafruit Fruit Jam. The other supported boards are built by the release workflow but need more testing.
+- Development and testing take place on the host test harness and on the Adafruit Fruit Jam. The other supported boards are built by the release workflow but need more testing. Running without PSRAM has been tested on the Fruit Jam with the *Disable PSRAM* setting.
 
 ***
 
@@ -95,7 +95,7 @@ Copy each set to its folder in either form:
 - **The zip as it is**: `tmnt.zip`, `mia.zip`. Merged, split and non-merged sets all work. In MAME's merged zips the clones are in subfolders of the archive; they are found there.
 - **The files, unzipped.** Subfolders named after the set or its clones (`tmnt`, `tmntu`, ...), which unzipping commonly produces, are searched as well.
 
-Files are recognised by their size and CRC32, so their names do not matter, and a corrupt or different file is never loaded. The board creates the folders on first start.
+Files are recognised by their size and CRC32, so a corrupt or different file is never loaded, and their names do not matter. Unzipped files under their MAME names, as updateAll installs them, are found faster: their CRC32 is checked when the game is started rather than when the board starts. The board creates the folders on first start.
 
 **updateAll installs the sets.** `updateAll.exe`, a program for Windows 10 and 11, is included in every release of pico-tmnt, among the files at the end of the release page. It runs on a computer with the SD card inserted: it takes `tmnt.zip` and `mia.zip` from a folder of your choice, or downloads them when they are not there, and writes the sets, unzipped, into `/roms/arcade/TMNT` and `/roms/arcade/MIA`. It installs the World four-player version X of Teenage Mutant Ninja Turtles, `tmnt`, and version T of M.I.A., `mia`. It is a single file and needs no installation. The program is not signed, so Windows may show "Windows protected your PC" the first time it is started; select **More info**, then **Run anyway**.
 
@@ -114,26 +114,41 @@ When no set is complete, the board shows a screen that names the missing files. 
 
 ## Supported hardware
 
-An RP2350 board with PSRAM is required, and video must run over HSTX. Only the seven hardware configurations below are built; the build stops with an error for RP2040 boards and for the configurations that use the bit-banged PicoDVI driver.
+An RP2350 board is required, and video must run over HSTX. PSRAM is optional; see [Boards without PSRAM](#boards-without-psram). Only the seven hardware configurations below are built; the build stops with an error for RP2040 boards and for the configurations that use the bit-banged PicoDVI driver.
 
 | HW_CONFIG | Hardware | Binary |
 | --- | --- | --- |
-| 2 | [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) with the [Adafruit DVI Breakout](https://www.adafruit.com/product/4984) and a microSD breakout, on a breadboard or on the [PicoNES PCB](https://github.com/PicoPlus-devel/pico_shared/blob/main/PCB/README.md). A Raspberry Pi Pico 2 has no PSRAM and cannot run the games. | `picoTMNT_AdafruitDVISD_pico2_arm.uf2` |
+| 2 | [Pimoroni Pico Plus 2](https://shop.pimoroni.com/products/pimoroni-pico-plus-2?variant=42092668289107) with the [Adafruit DVI Breakout](https://www.adafruit.com/product/4984) and a microSD breakout, on a breadboard or on the [PicoNES PCB](https://github.com/PicoPlus-devel/pico_shared/blob/main/PCB/README.md). A Raspberry Pi Pico 2, which has no PSRAM, runs the games from flash. | `picoTMNT_AdafruitDVISD_pico2_arm.uf2` |
 | 8 | [Adafruit Fruit Jam](https://www.adafruit.com/product/6200) | `picoTMNT_AdafruitFruitJam_arm_piousb.uf2` |
 | 13 | [Murmulator M2](https://murmulator.ru) | `picoTMNT_MurmulatorM2_arm.uf2` |
-| 14 | [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130) with 8 MB PSRAM, TLV320DAC3100 I2S DAC and microSD breakout | `picoTMNT_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2` |
-| 15 | [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2 | `picoTMNT_OlimexPicoPC_arm.uf2` |
+| 14 | [Adafruit Feather RP2350 with HSTX Port](https://www.adafruit.com/product/6130), with or without PSRAM, TLV320DAC3100 I2S DAC and microSD breakout | `picoTMNT_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2` |
+| 15 | [Olimex RP2040-PICO-PC](https://www.olimex.com/Products/MicroPython/PICO/RP2040-PICO-PC/) with a Pimoroni Pico Plus 2 or a Raspberry Pi Pico 2 | `picoTMNT_OlimexPicoPC_arm.uf2` |
 | 17 | [Pico Computer 3](https://github.com/UKTailwind/Pico-Computer-3) | `picoTMNT_PicoComputer3_arm.uf2` |
-| 18 | [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero), with PSRAM fitted | `picoTMNT_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
+| 18 | [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) | `picoTMNT_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
 
 Notes per configuration:
 
 - **HW_CONFIG 8**: no additional hardware is required apart from one or two USB game controllers. Button 2 switches the NeoPixel VU meter on and off.
-- **HW_CONFIG 14**: the Feather RP2350 is sold [with 8 MB PSRAM onboard](https://www.adafruit.com/product/6130) and [without PSRAM](https://www.adafruit.com/product/6000); only the variant with PSRAM, or one with a PSRAM chip soldered on, runs the games.
-- **HW_CONFIG 15**: a board with 8 MB of PSRAM is required, with its chip select on GPIO 8 or GPIO 47. A NES or SNES controller can be connected to the UEXT connector: clock on GPIO 5, latch on GPIO 9 and data on GPIO 20.
+- **HW_CONFIG 14**: the Feather RP2350 is sold [with 8 MB PSRAM onboard](https://www.adafruit.com/product/6130) and [without PSRAM](https://www.adafruit.com/product/6000). The variant without PSRAM runs the games from its 8 MB of flash, which has room for every game, or uses a PSRAM chip when one is soldered onto the board.
+- **HW_CONFIG 15**: a standard Raspberry Pi Pico 2 runs the games from flash; its 4 MB, less the 260 KB that pico-launcher keeps at the end, have room for M.I.A. but not for TMNT. A board with 8 MB of PSRAM uses it, with its chip select on GPIO 8 or GPIO 47. A NES or SNES controller can be connected to the UEXT connector: clock on GPIO 5, latch on GPIO 9 and data on GPIO 20.
 - **HW_CONFIG 17**: the Pico Computer 3 has 8 MB of PSRAM on the board. Up to two NES or SNES controllers and a Wii Classic controller connect to its I/O header H4; see [Pico Computer 3](https://github.com/PicoPlus-devel/pico-infonesPlus#pico-computer-3) in the pico-infonesPlus readme.
-- **HW_CONFIG 18**: a PCB for the [Waveshare RP2350-PiZero](https://www.waveshare.com/rp2350-pizero.htm), designed by Liu Szuping ([szuping](https://github.com/szuping)). PSRAM has to be soldered onto the RP2350-PiZero; a board that combines it with a non-Winbond flash chip needs the [flash_config fix](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip) first. During play, some TVs and monitors lose the picture for a few seconds at a time, while others show it without interruption. This is a limitation of the RP2350-PiZero at 384 MHz. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) in the pico-infonesPlus readme.
+- **HW_CONFIG 18**: a PCB for the [Waveshare RP2350-PiZero](https://www.waveshare.com/rp2350-pizero.htm), designed by Liu Szuping ([szuping](https://github.com/szuping)). Without PSRAM the games run from flash. PSRAM is optional and has to be soldered onto the RP2350-PiZero; a board that combines it with a non-Winbond flash chip needs the [flash_config fix](https://github.com/PicoPlus-devel/pico-infonesPlus#psram-with-a-non-winbond-flash-chip) first. During play, some TVs and monitors lose the picture for a few seconds at a time, while others show it without interruption. This is a limitation of the RP2350-PiZero at 384 MHz. See [PCB with Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) in the pico-infonesPlus readme.
 - **Audio** is sent over HDMI by default. Configurations 8, 13, 14, 17 and 18 also have an I2S audio output, selected with *External Audio* in the settings menu; on the Fruit Jam, plugging in headphones selects it automatically. Configuration 2 has HDMI audio only. Configuration 15 plays the sound through HDMI and the board's audio jack at the same time.
+
+### Boards without PSRAM
+
+A game's data does not fit in the internal SRAM of the RP2350. On a board with PSRAM it is built there each time the game starts. On a board without PSRAM, such as a Raspberry Pi Pico 2, it is copied into the board's flash memory, after the program, the first time the game is started: a screen shows the progress of the copy, the board restarts, and the game starts. Later starts use the copy and take a fraction of a second. The flash holds one game at a time; starting another game copies that one over it. On the Adafruit Fruit Jam, with its PSRAM switched off by the *Disable PSRAM* setting, the copy of Teenage Mutant Ninja Turtles took 24 seconds, and the game ran at full speed from flash.
+
+The flash a game needs:
+
+| Game | Flash |
+| --- | --- |
+| M.I.A. - Missing in Action | 1728 KB |
+| Teenage Mutant Ninja Turtles | 4288 KB |
+
+A board with 4 MB of flash, such as the Raspberry Pi Pico 2, has room for about 3 MB after the program: M.I.A. fits, TMNT does not. Boards with 8 MB or 16 MB of flash take both games. A game that needs more flash than the board has is not offered in the carousel. When no game on the card fits, the board shows a screen that names each game with the flash it needs.
+
+Started from pico-bootLoader, the program sits 512 KB further into flash, so the room is 512 KB less, and M.I.A. still fits. Another application that the loader writes into flash can overwrite the copy, which is then made again the next time the game starts. The loader's attract mode starts the emulator on boards without PSRAM as well; it picks only games that fit, and copies the game it picks first when that game is not in flash.
 
 For wiring and assembly instructions, see the setup sections of the [pico-infonesPlus README](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). Flashing works the same for every board: hold BOOTSEL while connecting the board over USB, then copy the `.uf2` file onto the USB drive that appears.
 
@@ -255,6 +270,8 @@ cd pico-tmnt
 
 Every configuration must be built with `-2` (RP2350). `EXTRA_CMAKE_ARGS=-DTM_FRAME_STATS=1` prints over the serial console, every five seconds, the frame rate, the time a frame takes per part (the 68000, the sound board, drawing), the time left before the display needs the next frame and the HDMI audio queue. The printout itself holds the first core for about two frames, which is heard as a short gap in the sound every five seconds; the normal build has none.
 
+Four more options are for testing the flash copy of [Boards without PSRAM](#boards-without-psram). `-DFLASH_STORE_TEST=1` runs the games from the flash copy on a board with PSRAM as well. `-DFLASH_STORE_LIMIT_KB=3072` gives the copy no more flash than a Raspberry Pi Pico 2 has. `-DTM_FORCE_SET=TMNT` starts that game, by its folder name, after the carousel's wait. In a build for pico-bootLoader (`-b`), `-DFLASH_STORE_ATTRACT_TEST=1` makes every start from the loader's menu behave as a start by its attract mode.
+
 Generated files are checked in, so the build does not need Python. `tmnt/z80_ops.h`, the instruction loop of the Z80 core, comes from MAME's opcode list `tmnt/z80.lst` through `tools/z80gen.py`. `tmnt/musashi/m68kops.c` holds Musashi's 68000 opcode handlers with the dispatch tables of `tools/m68k_dispatch.py` in place of the jump table Musashi builds at run time; the script also marks the handlers the games run most (`tmnt/musashi/hot_handlers.txt`, from the host harness's `--profile`) for placement in SRAM:
 
 ```sh
@@ -266,7 +283,7 @@ The built-in screensaver image (`DefaultSS444.c`, `DefaultSS555.c`) is made from
 
 ### Host test harness
 
-The emulated board in `tmnt/` is plain C without Pico dependencies, and also builds for Linux. `hosttest/build.sh` builds `hosttest/tm_host`, which runs a game on a PC with AddressSanitizer, writes frames as PPM and the sound as WAV, profiles the 68000 (`--profile`), or plays it live in a window with SDL2 (`--live`). Run it without arguments for its usage; the options are described at the top of `hosttest/tm_host.c`.
+The emulated board in `tmnt/` is plain C without Pico dependencies, and also builds for Linux. `hosttest/build.sh` builds `hosttest/tm_host`, which runs a game on a PC with AddressSanitizer, writes frames as PPM and the sound as WAV, profiles the 68000 (`--profile`), or plays it live in a window with SDL2 (`--live`). Run it without arguments for its usage; the options are described at the top of `hosttest/tm_host.c`. With `--store`, `tm_host` copies the set into a simulated flash, as a board without PSRAM does, checks the copy against the data built for PSRAM, and runs the game from it.
 
 ```sh
 hosttest/build.sh
