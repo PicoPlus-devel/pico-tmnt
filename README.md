@@ -95,7 +95,7 @@ Copy each set to its folder in either form:
 - **The zip as it is**: `tmnt.zip`, `mia.zip`. Merged, split and non-merged sets all work. In MAME's merged zips the clones are in subfolders of the archive; they are found there.
 - **The files, unzipped.** Subfolders named after the set or its clones (`tmnt`, `tmntu`, ...), which unzipping commonly produces, are searched as well.
 
-Files are recognised by their size and CRC32, so their names do not matter, and a corrupt or different file is never loaded. The board creates the folders on first start.
+Files are recognised by their size and CRC32, so a corrupt or different file is never loaded, and their names do not matter. Unzipped files under their MAME names, as updateAll installs them, are found faster: their CRC32 is checked when the game is started rather than when the board starts. The board creates the folders on first start.
 
 **updateAll installs the sets.** `updateAll.exe`, a program for Windows 10 and 11, is included in every release of pico-tmnt, among the files at the end of the release page. It runs on a computer with the SD card inserted: it takes `tmnt.zip` and `mia.zip` from a folder of your choice, or downloads them when they are not there, and writes the sets, unzipped, into `/roms/arcade/TMNT` and `/roms/arcade/MIA`. It installs the World four-player version X of Teenage Mutant Ninja Turtles, `tmnt`, and version T of M.I.A., `mia`. It is a single file and needs no installation. The program is not signed, so Windows may show "Windows protected your PC" the first time it is started; select **More info**, then **Run anyway**.
 

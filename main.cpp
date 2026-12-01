@@ -648,30 +648,89 @@ static int pickVariant(int s, tm_files_t found)
 // ---------------------------------------------------------------------------
 // The sets that can be played: complete on the card
 // ---------------------------------------------------------------------------
+// The least flash a version of the set takes in the store.
+static uint32_t storeLeast(int set)
+{
+    uint32_t least = UINT32_MAX;
+    for (int v = 0; v < tm_sets[set].nvariants; v++)
+    {
+        const uint32_t need = storeNeed(set, v);
+        if (need < least)
+            least = need;
+    }
+    return least;
+}
+
+// Whether the set's folder is on the card.
+static bool setFolderThere(int set)
+{
+    char dir[48];
+    setDir(set, dir, sizeof(dir));
+    FILINFO fno;
+    return f_stat(dir, &fno) == FR_OK && (fno.fattrib & AM_DIR);
+}
+
+static bool allProbed = false; // probeSets() has run (not yet after a copy's restart, see main)
+
+// The probe on the screen: a row per set, filled in as its files are looked
+// for (reading the card can take seconds on some boards).
+#define SCR_OK rgb(96, 255, 96)
+#define SCR_DIM rgb(120, 120, 120)
+#define PROBE_ROW 6 // the first set's row
+
+static void drawProbeScreen()
+{
+    screenClear(SCR_BG);
+    screenText(-1, 1, "picoTMNT", SCR_HI, SCR_BG);
+    screenText(1, 3, "Looking for the games in " ROMROOT, SCR_FG, SCR_BG);
+    if (!FlashStore::usePsram())
+    {
+        char buf[48];
+        snprintf(buf, sizeof(buf), "No PSRAM: they run from flash (%lu KB)", (unsigned long)flashRoomKB);
+        screenText(1, 4, buf, SCR_FG, SCR_BG);
+    }
+}
+
+static void drawProbeRow(int set, const char *status, uint16_t fg)
+{
+    char buf[48];
+    snprintf(buf, sizeof(buf), "%-26.26s %-12.12s", tm_sets[set].title, status);
+    screenText(1, PROBE_ROW + set, buf, fg, SCR_BG);
+}
+
+// The sets that can be played. Without PSRAM, the card is read only where it
+// has to be (some boards read it slowly): the set in the flash store plays
+// without the card, so its files are not looked for, and of a set no
+// version of which fits the store only its folder is.
 static void probeSets()
 {
     char dir[48];
     navailable = 0;
     flashRoomKB = FlashStore::room() / 1024;
+    drawProbeScreen();
+    bool anyTooLarge = false;
     for (int s = 0; s < TM_SET_COUNT; s++)
     {
         available[s] = -1;
         probed[s] = 0;
         tooLarge[s] = false;
-        if (sdOk)
+        drawProbeRow(s, "looking...", SCR_FG);
+        const int stored = FlashStore::usePsram() ? -1 : storeVariant(s);
+        if (stored >= 0)
+            available[s] = stored;
+        else if (!FlashStore::usePsram() && storeLeast(s) > FlashStore::room())
+        {
+            if (sdOk && setFolderThere(s))
+            {
+                tooLarge[s] = true;
+                tooLargeKB[s] = storeLeast(s) / 1024;
+            }
+        }
+        else if (sdOk)
         {
             setDir(s, dir, sizeof(dir));
             probed[s] = tm_probe((tm_set_id_t)s, &romIo, dir);
             available[s] = pickVariant(s, probed[s]);
-        }
-        // without PSRAM: the set in the flash store plays without the card,
-        // and is kept when the card has the same version
-        const int stored = FlashStore::usePsram() ? -1 : storeVariant(s);
-        if (stored >= 0)
-        {
-            const tm_files_t want = tm_variant_files((tm_set_id_t)s, stored);
-            if (available[s] < 0 || (probed[s] & want) == want)
-                available[s] = stored;
         }
         if (available[s] >= 0)
         {
@@ -679,17 +738,28 @@ static void probeSets()
             navailable++;
             printf("%-17s %s (%s)%s\n", tm_sets[s].title, tm_sets[s].variant_set[available[s]],
                    tm_sets[s].variant_name[available[s]], available[s] == stored ? ", in flash" : "");
+            drawProbeRow(s, available[s] == stored ? "in flash" : "found", SCR_OK);
         }
         else if (tooLarge[s])
         {
             printf("%-17s not offered: needs %lu KB of flash, this board has %lu KB\n", tm_sets[s].title,
                    (unsigned long)tooLargeKB[s], (unsigned long)flashRoomKB);
+            drawProbeRow(s, "too large", SCR_HI);
+            anyTooLarge = true;
         }
         else
         {
             printf("%-17s not found (%d files of it)\n", tm_sets[s].title, __builtin_popcountll(probed[s]));
+            drawProbeRow(s, "not found", SCR_DIM);
         }
     }
+    if (anyTooLarge)
+    {
+        char buf[48];
+        snprintf(buf, sizeof(buf), "too large: more than the %lu KB of flash", (unsigned long)flashRoomKB);
+        screenText(1, PROBE_ROW + TM_SET_COUNT + 1, buf, SCR_HI, SCR_BG);
+    }
+    allProbed = true;
 }
 
 // ---------------------------------------------------------------------------
@@ -962,6 +1032,8 @@ static void enterChooser()
 // failure.
 static void enterSets()
 {
+    if (!allProbed)
+        probeSets();
     if (navailable == 0)
     {
         state = State::NoSets;
@@ -1643,7 +1715,8 @@ static void processPerFrame()
         waitSound(); // core1 idle: Reset Game resets the sound board from here
         audioPending = false;
         g_settings_visibility =
-            (state == State::Game && navailable > 1) ? g_settings_visibility_tm_quit : g_settings_visibility_tm;
+            (state == State::Game && (navailable > 1 || !allProbed)) ? g_settings_visibility_tm_quit
+                                                                      : g_settings_visibility_tm;
         int rval = showSettingsMenu(true);
 
         // menu.cpp saves only down the SAVE path; `settings` only ever holds
@@ -1667,8 +1740,13 @@ static void processPerFrame()
             dipsChanged = false;
             if (newDips)
                 tm_set_dips(dipPorts);
-            if (rval == 3 && navailable > 1) // Quit game: back to the set menu
-                enterChooser();
+            if (rval == 3 && (navailable > 1 || !allProbed)) // Quit game: back to the set menu
+            {
+                if (!allProbed)
+                    probeSets(); // started after its copy: the list is made now
+                if (navailable > 1)
+                    enterChooser();
+            }
             else if (rval == 5 || newDips) // Reset Game, or the DIP switches changed
             {
                 tm_reset();
@@ -1818,14 +1896,29 @@ int main()
                                ? (FlashStore::usePsram() ? "yes" : "yes, not used (FRENS_FLASH_STORE_TEST)")
                                : "no: the games run from flash");
     FlashStore::open();
-    probeSets();
     startedAfterCopy = FlashStore::takeRestartStart();
     if (startedAfterCopy >= TM_SET_COUNT)
         startedAfterCopy = -1;
-    if (startedAfterCopy >= 0 && available[startedAfterCopy] >= 0)
+    const int copied = startedAfterCopy >= 0 ? storeVariant(startedAfterCopy) : -1;
+    if (copied >= 0)
+    {
+        // the set just copied starts at once, from flash: the card is read
+        // for the others when the list is needed (enterSets, Quit game)
+        for (int s = 0; s < TM_SET_COUNT; s++)
+            available[s] = -1;
+        available[startedAfterCopy] = copied;
+        navailable = 1;
+        flashRoomKB = FlashStore::room() / 1024;
         startSet(startedAfterCopy);
+    }
     else
-        enterSets();
+    {
+        probeSets();
+        if (startedAfterCopy >= 0 && available[startedAfterCopy] >= 0)
+            startSet(startedAfterCopy);
+        else
+            enterSets();
+    }
 
     paceFrame(true);
     lastFrameUs = Frens::time_us();
