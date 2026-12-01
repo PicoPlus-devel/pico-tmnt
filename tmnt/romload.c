@@ -36,6 +36,7 @@ typedef struct
     tm_files_t want; /* the files asked for */
     dest_fn dest;       /* NULL: probe */
     void *arg;
+    fs_locs_t *locs;  /* a probe that notes where each file is (tm_locate) */
 } job_t;
 
 #define BIT(i) ((tm_files_t)1 << (i))
@@ -246,6 +247,8 @@ static tm_files_t load_zip(const job_t *j, const tm_io_t *io, const char *path, 
         if (!j->dest)
         {
             found |= BIT(idx); /* probe: the directory's CRC is enough */
+            if (j->locs)
+                fs_locs_note(j->locs, idx, path, 0, (uint8_t)method, lfh_ofs, comp_size);
             continue;
         }
         uint8_t *dst = j->dest(j->arg, idx);
@@ -255,6 +258,12 @@ static tm_files_t load_zip(const job_t *j, const tm_io_t *io, const char *path, 
 
     io->close(io->ctx, fh);
     return found;
+}
+
+/* the flash store's note of a loose file */
+static void note_loose(const job_t *j, int idx, const char *path, uint32_t size)
+{
+    fs_locs_note(j->locs, idx, path, 1, 0, 0, size);
 }
 
 /* ---------------------------------------------------------------------------
@@ -275,6 +284,8 @@ static tm_files_t load_loose(const job_t *j, const tm_io_t *io, const char *path
         if (idx >= 0 && !j->dest)
         {
             found |= BIT(idx);
+            if (j->locs)
+                note_loose(j, idx, path, size);
         }
         else if (idx >= 0)
         {
@@ -426,13 +437,20 @@ static tm_files_t run(const job_t *j, const tm_io_t *io, const char *dir)
 tm_files_t tm_probe(tm_set_id_t set, const tm_io_t *io, const char *dir)
 {
     const tm_set_info_t *s = &tm_sets[set];
-    job_t j = {s, (s->nfiles >= 64) ? ~(tm_files_t)0 : (BIT(s->nfiles) - 1), NULL, NULL};
+    job_t j = {s, (s->nfiles >= 64) ? ~(tm_files_t)0 : (BIT(s->nfiles) - 1), NULL, NULL, NULL};
     return run(&j, io, dir);
 }
 
 tm_files_t tm_load_files(tm_set_id_t set, tm_files_t want, const tm_io_t *io, const char *dir,
                                uint8_t *(*dest)(void *arg, int i), void *arg)
 {
-    job_t j = {&tm_sets[set], want, dest, arg};
+    job_t j = {&tm_sets[set], want, dest, arg, NULL};
+    return run(&j, io, dir);
+}
+
+tm_files_t tm_locate(tm_set_id_t set, tm_files_t want, const tm_io_t *io, const char *dir, fs_locs_t *locs)
+{
+    fs_locs_clear(locs);
+    job_t j = {&tm_sets[set], want, NULL, NULL, locs};
     return run(&j, io, dir);
 }

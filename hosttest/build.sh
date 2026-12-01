@@ -24,7 +24,7 @@ OPT=${OPT:--O1 -g -fsanitize=address -fno-omit-frame-pointer}
 COMMON=(
   $OPT -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare
   -D_DEFAULT_SOURCE -DTM_M68K_PROFILE=1 ${DEFS:-}
-  -I tmnt -I tmnt/musashi -I third_party/miniz
+  -I tmnt -I tmnt/musashi -I third_party/miniz -I pico_shared
   -DMINIZ_NO_STDIO -DMINIZ_NO_TIME -DMINIZ_NO_ARCHIVE_APIS -DMINIZ_NO_DEFLATE_APIS
   -DMINIZ_NO_ZLIB_APIS -DMINIZ_NO_ZLIB_COMPATIBLE_NAMES
 )
@@ -44,6 +44,8 @@ C_SRC=(
   tmnt/k007232.c
   tmnt/upd7759.c
   tmnt/romload.c
+  tmnt/tm_flash.c
+  pico_shared/flashstore_core.c
   third_party/miniz/miniz.c
 )
 MUSASHI=(

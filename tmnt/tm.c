@@ -320,6 +320,12 @@ void tm_init(tm_fmt_t fmt, int samplerate)
     tm_video_init();
 }
 
+
+void *tm_idle_memory(uint32_t *bytes)
+{
+    *bytes = (uint32_t)sizeof(m);
+    return &m;
+}
 int tm_start(tm_set_id_t set, int variant, const uint8_t *const *parts, const uint32_t *part_sizes,
              tm_alloc_fn fast)
 {

@@ -99,6 +99,8 @@ set(TM_CORE_SRC
     tmnt/k007232.c
     tmnt/upd7759.c
     tmnt/romload.c
+    tmnt/tm_flash.c
+    pico_shared/flashstore_core.c
     third_party/miniz/miniz.c
 )
 set(TM_M68K_SRC
@@ -108,6 +110,7 @@ set(TM_M68K_SRC
 
 add_executable(${projectname}
     main.cpp
+    pico_shared/flashstore.cpp
     splash.cpp
     ${TM_CORE_SRC}
     ${TM_M68K_SRC}
@@ -143,6 +146,27 @@ set_source_files_properties(${TM_CORE_SRC} ${TM_M68K_SRC} PROPERTIES
 # tmnt/tm_internal.h; see main.cpp).
 if(TM_FRAME_STATS)
     target_compile_definitions(${projectname} PRIVATE TM_FRAME_STATS=1)
+endif()
+
+# For timing on the board: -DTM_FORCE_SET=TMNT starts that set (its folder
+# name) after the carousel's wait, whatever was played last.
+if(TM_FORCE_SET)
+    target_compile_definitions(${projectname} PRIVATE TM_FORCE_SET="${TM_FORCE_SET}")
+endif()
+# The flash store's test builds (pico_shared/flashstore.h):
+# -DFLASH_STORE_TEST=1: the game data goes to flash on a board with PSRAM as
+# well, as on one without. -DFLASH_STORE_LIMIT_KB=N: the store takes no more
+# than N KB (3072: what a 4 MB Raspberry Pi Pico 2 leaves).
+# -DFLASH_STORE_ATTRACT_TEST=1 (with -b): starts from the loader's menu act as
+# attract mode's, every second one with a 1 MB flash store.
+if(FLASH_STORE_TEST)
+    target_compile_definitions(${projectname} PRIVATE FRENS_FLASH_STORE_TEST=1)
+endif()
+if(FLASH_STORE_LIMIT_KB)
+    target_compile_definitions(${projectname} PRIVATE FRENS_FLASH_STORE_LIMIT_KB=${FLASH_STORE_LIMIT_KB})
+endif()
+if(FLASH_STORE_ATTRACT_TEST)
+    target_compile_definitions(${projectname} PRIVATE FRENS_FLASH_STORE_ATTRACT_TEST=1)
 endif()
 
 pico_set_program_name(${projectname} "${projectname}")
@@ -219,6 +243,11 @@ target_compile_definitions(${projectname} PUBLIC
     ENABLEDVI=1
     FRENS_FORCE_USB_MSC_IN_SETTINGS=1   # no ROM browser: offer USB drive mode in the in-game settings
     I2S_AUDIO_RING_SIZE=2048            # room for the audio cushion and a whole frame, see pushAudio() in main.cpp
+    # The flash store (pico_shared/flashstore.h) ends where the chip itself says
+    # it does (storage_get_flash_jedec_id()); the board header may set less, e.g.
+    # 4 MB for pico2. The SDK's flash_range_erase/program hard_assert against
+    # this, so it is the most XIP can reach. Spelled as BootPartition.cmake does.
+    PICO_FLASH_SIZE_BYTES=0x1000000
 )
 
 # ---------------------------------------------------------------------------
