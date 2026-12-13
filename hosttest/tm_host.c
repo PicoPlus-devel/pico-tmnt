@@ -53,11 +53,12 @@
  *   --scale N      window size, N times the picture (default 3)
  *   --mute         no sound output; paced on a timer
  * The keys are those of a USB keyboard on the board, mapped as on the board
- * (tm_input.c): arrows joystick, X attack, Z jump, C or V attack too, A
- * coin (when released), S start; also MAME's 5 coin, 1 start, 2 two player
- * start. A+S resets the game (the board opens its settings menu). Space
- * pauses, N steps a frame while paused, Tab (held) fast-forwards, F12 dumps
- * the frame on screen, Esc quits.
+ * (tm_input.c, a keyboard plays as a NES pad): arrows joystick, Z attack
+ * (M.I.A.: knife), X jump, C or V attack too (M.I.A.: the weapon), A coin
+ * (when released), S start; also MAME's 5 coin, 1 start, 2 two player start.
+ * A+S resets the game (the board opens its settings menu). Space pauses, N
+ * steps a frame while paused, Tab (held) fast-forwards, F12 dumps the frame
+ * on screen, Esc quits.
  *
  * From pico-salamander's sal_host.c.
  */
@@ -633,6 +634,7 @@ int main(int argc, char **argv)
     tm_pads_t pads;
     tm_pads_reset(&pads);
     pads.wait_release = 0;
+    pads.xy_b3 = set == TM_SET_MIA; /* as the board: M.I.A.'s third button */
     profiling = profile_path != NULL && profile_from == 0;
     uint32_t pad = 0; /* live: the keyboard */
     int quit = 0;
@@ -640,7 +642,7 @@ int main(int argc, char **argv)
     for (int f = 0; f < frames && !quit; f++)
     {
         int settings = 0, fps = 0;
-        uint32_t in = tm_pads_map(&pads, pad, 0, 0, &settings, &fps);
+        uint32_t in = tm_pads_map(&pads, pad, 0, tm_pads_roles(pad, 0), 0, 0, &settings, &fps);
         if (settings)
         {
             printf("frame %d: SELECT+START: reset\n", f);
@@ -693,6 +695,7 @@ int main(int argc, char **argv)
             tm_sound_reset();
             set = other;
             si = &tm_sets[set];
+            pads.xy_b3 = set == TM_SET_MIA;
             printf("frame %d: switched to %s (%s)\n", f, si->title, si->variant_set[ov]);
         }
         double ta = now_s();
