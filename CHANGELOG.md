@@ -1,6 +1,6 @@
 # pico-tmnt
 
-An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action (Konami, 1989) for RP2350 boards with HDMI output.
+An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action (Konami, 1989) for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
 
