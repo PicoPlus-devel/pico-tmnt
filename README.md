@@ -192,7 +192,7 @@ There are no save files: the games have no save states, and high scores are not 
 
 ## Choosing a game
 
-With both sets on the card, the board starts with a carousel of the two games: the title screen of each game, with its name and version to the right of it. The selected game is shown in colour, the other in grey. **UP** and **DOWN** select a game, **A** or **START** starts it. Without input, the selected game starts after ten seconds; the carousel opens on the game played last. While a game runs, *Quit game* in the settings menu returns to the carousel. With one set on the card, that game starts at once.
+With both sets on the card, the board starts with a carousel of the two games: the title screen of each game, with its name and version to the right of it. The selected game is shown in colour, the other in grey. **UP** and **DOWN** select a game, **A** or **START** starts it. The carousel opens on the game played last and waits until a game is chosen. While a game runs, *Quit game* in the settings menu returns to the carousel. With one set on the card, that game starts at once.
 
 When pico-bootLoader's attract mode starts the emulator, the selection moves between the two games and stops on a randomly chosen one, which blinks and then starts. Any button stops it.
 
@@ -297,7 +297,7 @@ cd pico-tmnt
 
 Every configuration must be built with `-2` (RP2350). `EXTRA_CMAKE_ARGS=-DTM_FRAME_STATS=1` prints over the serial console, every five seconds, the frame rate, the time a frame takes per part (the 68000, the sound board, drawing), the time left before the display needs the next frame and the HDMI audio queue. The printout itself holds the first core for about two frames, which is heard as a short gap in the sound every five seconds; the normal build has none.
 
-Four more options are for testing the flash copy of [Boards without PSRAM](#boards-without-psram). `-DFLASH_STORE_TEST=1` runs the games from the flash copy on a board with PSRAM as well. `-DFLASH_STORE_LIMIT_KB=3072` gives the copy no more flash than a Raspberry Pi Pico 2 has. `-DTM_FORCE_SET=TMNT` starts that game, by its folder name, after the carousel's wait. In a build for pico-bootLoader (`-b`), `-DFLASH_STORE_ATTRACT_TEST=1` makes every start from the loader's menu behave as a start by its attract mode.
+Four more options are for testing the flash copy of [Boards without PSRAM](#boards-without-psram). `-DFLASH_STORE_TEST=1` runs the games from the flash copy on a board with PSRAM as well. `-DFLASH_STORE_LIMIT_KB=3072` gives the copy no more flash than a Raspberry Pi Pico 2 has. `-DTM_FORCE_SET=TMNT` starts that game, by its folder name, after ten seconds in the carousel. In a build for pico-bootLoader (`-b`), `-DFLASH_STORE_ATTRACT_TEST=1` makes every start from the loader's menu behave as a start by its attract mode.
 
 Generated files are checked in, so the build does not need Python. `tmnt/z80_ops.h`, the instruction loop of the Z80 core, comes from MAME's opcode list `tmnt/z80.lst` through `tools/z80gen.py`. `tmnt/musashi/m68kops.c` holds Musashi's 68000 opcode handlers with the dispatch tables of `tools/m68k_dispatch.py` in place of the jump table Musashi builds at run time; the script also marks the handlers the games run most (`tmnt/musashi/hot_handlers.txt`, from the host harness's `--profile`) for placement in SRAM:
 

@@ -96,8 +96,13 @@ static uint16_t __attribute__((aligned(4))) bandBuf[DRAW_BAND * TM_W];
 #define SAVEDIR GAMESAVEDIR "/TMNT" // the game chosen last and the DIP switches
 #define LASTSET_FILE SAVEDIR "/LASTSET.TXT"
 
-// The menu of sets starts the one selected after this long without input.
+// The carousel never starts a game by itself (0), except in a build for timing
+// on the board (CMake TM_FORCE_SET): that one after ten seconds without input.
+#ifdef TM_FORCE_SET
 #define CHOOSER_TIMEOUT_FRAMES (10 * 60)
+#else
+#define CHOOSER_TIMEOUT_FRAMES 0
+#endif
 
 // 1: print the time spent per part of a frame over the serial console every
 // 5 seconds. For measuring a board.
