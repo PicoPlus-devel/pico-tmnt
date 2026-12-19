@@ -1,5 +1,7 @@
 # pico-tmnt
 
+**v0.2** adds support for the Adafruit Fruit Jam Touch Deck and a *Button Layout* setting, extends the volume setting to more boards, and lets USB controllers recover by themselves when they briefly stop responding.
+
 An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action (Konami, 1989) for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
@@ -18,6 +20,8 @@ An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missin
 - **Adafruit Fruit Jam Touch Deck.** The games now run on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-tmnt#fruit-jam-touch-deck) in the readme.
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
 - **Button layout.** A NES controller now attacks with B and jumps with A. Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. NES, the default, attacks with the bottom button and jumps with the right one. SNES attacks with Y, jumps with B and uses A for the third button (M.I.A.: knife, jump and weapon). Rapid fire follows the attack button and is now called *Rapid Fire on B*.
+- **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the Feather RP2350 with the TLV320DAC3100 and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level.
+- **Game list.** The game played last no longer starts by itself after ten seconds: the list waits until you choose a game.
 
 ## v0.1
 
