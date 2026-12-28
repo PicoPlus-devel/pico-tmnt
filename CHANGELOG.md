@@ -22,7 +22,7 @@ An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missin
 - **Themes.** Choose Dark, Light or NES grey with *Theme* in the settings menu.
 - **Splash screen.** A new splash screen, with a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
 - **Button clicks.** With *Button clicks* in the settings menu, a short click is heard when a button is pressed in the menu. It is off by default.
-- **Loading.** The screens shown while the games are looked for or copied into flash have a new look.
+- **Loading.** While a game is read from the SD card, its title and a progress bar are shown; until now the game list stood still. The screens shown while the games are looked for or copied into flash have a new look.
 
 See [Graphical menu](https://github.com/PicoPlus-devel/pico-tmnt#graphical-menu).
 
