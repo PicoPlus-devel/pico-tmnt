@@ -116,7 +116,7 @@ static const tm_romfile_t files_mia[] = {
     {"808s21.j17", 0x3d892ffb, 0x20000, TM_R_MAIN_ODD, 1, 0x00000, V1},
 }; /* 13 files */
 
-#define DIP_HELP(text) text ". Saving restarts game"
+#define DIP_HELP(text) text ". Restarts the game"
 #define DIP(label, text, port, mask, names, values) {label, DIP_HELP(text), port, mask, N(values), names, values}
 
 /* The four-player cabinets: one coinage for every slot */

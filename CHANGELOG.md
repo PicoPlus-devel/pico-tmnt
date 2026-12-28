@@ -18,12 +18,13 @@ An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missin
 ## v0.3
 
 - **Game list.** The list of games has a new look, with larger titles, a frame around the selected game and the number of games. A or Start starts a game, and Select now opens the settings, as in the other emulators. During a game, Select+Start still opens them. The screen shows the buttons with the names on your controller, such as O on a DualShock 4.
-- **Settings.** The settings open in a panel, and the game stays visible behind it. The DIP switches of the game have a group of their own. The controller test and USB drive mode have a new look as well, and *System info* shows the version, the board and the free space.
+- **Settings.** The settings open in a panel, and the game stays visible behind it. The DIP switches of the game have a group of their own. The controller test and USB drive mode have a new look as well, and *System info* shows the version, the board and the free space. Changes are saved when the settings are closed, and the menu asks first when a change restarts the game.
 - **Themes.** Choose Dark, Light or NES grey with *Theme* in the settings menu.
 - **Compact game list.** Turn off *Pictures in list* in the settings menu to see only the names.
 - **Splash screen.** A new splash screen, with a game playing on the arcade cabinet, a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
 - **Button clicks.** With *Button clicks* in the settings menu, a short click is heard when a button is pressed in the menu. It is off by default.
 - **Loading.** While a game is read from the SD card, its title and a progress bar are shown; until now the game list stood still. The screens shown while the games are looked for or copied into flash have a new look.
+- **PicoPocket.** The controller test in the settings menu shows the built-in buttons, and SELECT + UP leaves it. Before, it did not react and the board had to be switched off.
 
 See [Graphical menu](https://github.com/PicoPlus-devel/pico-tmnt#graphical-menu).
 

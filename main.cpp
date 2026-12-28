@@ -790,7 +790,7 @@ static void probeSets()
 // The DIP switches: rows of the settings menu while a set runs
 // (menuSetEmulatorOptions in menu.h), kept in a file per set,
 // GAMESAVEDIR/TMNT/<folder>.DIP, with a line per variant,
-// "tmntu=ff 5e ff": DSW1, DSW2 and DSW3, in hex. Saving a change restarts the game,
+// "tmntu=ff 5e ff": DSW1, DSW2 and DSW3, in hex. A change restarts the game,
 // which then sees the switches from its start.
 // ---------------------------------------------------------------------------
 static void dipPath(char *buf, size_t n, int set)
