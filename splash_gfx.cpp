@@ -18,6 +18,7 @@ void splashPage(MenuGfx::Splash &page)
         {nullptr, "@adafruit"},
     };
     page.picture = &splashPicture;
+    page.clip = &splashPictureClip;
     page.title = "Pico-TMNT";
     page.subtitle = "TMNT and M.I.A.";
     page.credits = credits;
