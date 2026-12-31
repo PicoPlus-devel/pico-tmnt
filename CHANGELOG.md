@@ -1,6 +1,6 @@
 # pico-tmnt
 
-**v0.2.1** adds support for the PicoPocket and PicoPocket Royale handhelds.
+**v0.3** adds a graphical menu, with a new look for the game list, settings that open over the running game, three color themes and a splash screen with a tune.
 
 An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missing in Action (Konami, 1989) for RP2350 boards with HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
@@ -15,17 +15,25 @@ An emulator of the arcade games Teenage Mutant Ninja Turtles and M.I.A. - Missin
 
 # Changelog
 
+## v0.3
+
+<img src="https://github.com/PicoPlus-devel/pico-tmnt/raw/main/docs/screenshots/menu.png" alt="The splash screen, the game list, the settings over a running game and the list with another game selected">
+
+- **Game list.** The list of games has a new look, with larger titles, a frame around the selected game and the number of games. A or Start starts a game, and Select now opens the settings, as in the other emulators. During a game, Select+Start still opens them. The screen shows the buttons with the names on your controller, such as O on a DualShock 4.
+- **Settings.** The settings open in a panel, and the game stays visible behind it. The DIP switches of the game have a group of their own. The controller test and USB drive mode have a new look as well, and *System info* shows the version, the board and the free space. Changes are saved when the settings are closed, and the menu asks first when a change restarts the game.
+- **Themes.** Choose Dark, Light or NES grey with *Theme* in the settings menu.
+- **Compact game list.** Turn off *Pictures in list* in the settings menu to see only the names.
+- **Splash screen.** A new splash screen, with a game playing on the arcade cabinet, a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
+- **Button clicks.** With *Button clicks* in the settings menu, a short click is heard when a button is pressed in the menu. It is off by default.
+- **Loading.** While a game is read from the SD card, its title and a progress bar are shown; until now the game list stood still. The screens shown while the games are looked for or copied into flash have a new look.
+- **PicoPocket.** The controller test in the settings menu shows the built-in buttons, and SELECT + UP leaves it. Before, it did not react and the board had to be switched off.
+- **SD card.** When the board was reset while it read the SD card, the card was sometimes not found until the next reset.
+
+See [Graphical menu](https://github.com/PicoPlus-devel/pico-tmnt#graphical-menu).
+
 ## v0.2.1
 
 - **PicoPocket and PicoPocket Royale.** M.I.A. now runs on these handhelds with a Raspberry Pi Pico 2, with their own display, buttons and speaker, standalone or started from pico-bootLoader. It is copied into the handheld's flash the first time it starts. As on a NES controller, its weapon button is not available. TMNT needs 8 MB of flash, more than the 4 MB of the Raspberry Pi Pico 2, so it is offered only on a handheld whose board has more. See [PicoPocket and PicoPocket Royale](https://github.com/PicoPlus-devel/pico-tmnt#picopocket-and-picopocket-royale) in the readme.
-
-## v0.2
-
-- **Adafruit Fruit Jam Touch Deck.** The games now run on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-tmnt#fruit-jam-touch-deck) in the readme.
-- **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
-- **Button layout.** A NES controller now attacks with B and jumps with A. Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. NES, the default, attacks with the bottom button and jumps with the right one. SNES attacks with Y, jumps with B and uses A for the third button (M.I.A.: knife, jump and weapon). Rapid fire follows the attack button and is now called *Rapid Fire on B*.
-- **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the Feather RP2350 with the TLV320DAC3100 and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level.
-- **Game list.** The game played last no longer starts by itself after ten seconds: the list waits until you choose a game.
 
 ## previous changes
 
